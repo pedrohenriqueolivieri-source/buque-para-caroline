@@ -1,198 +1,443 @@
-from pathlib import Path
-import zipfile
 
-base = Path("/mnt/data/buque_digital_novo")
-base.mkdir(exist_ok=True)
-html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7eee0">
-<title>Um buquê para você</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 38%,#fff9ed 0%,#f5e8d9 55%,#ddc9b8 100%);color:#594338}
-#stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-.overlay{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
-.heading{text-align:center;padding:clamp(25px,7vh,65px) 22px 0}
-.kicker{font:600 10px system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#a67c43}
-h1{font-size:clamp(32px,7vw,52px);font-weight:400;margin:10px 0 8px;color:#6b4939}
-.subtitle{font:13px system-ui,sans-serif;color:#987e6a;letter-spacing:.04em}
-.bottom{margin-top:auto;padding:0 24px max(30px,env(safe-area-inset-bottom));text-align:center}
-button{pointer-events:auto;border:0;border-radius:999px;background:linear-gradient(135deg,#b77d54,#8d583e);color:#fff9ef;padding:15px 27px;font:600 13px system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 10px 28px #80553b38}
-.note{font:12px system-ui,sans-serif;color:#987e6a;margin-top:12px}
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:#4b382c66;backdrop-filter:blur(7px)}
-.modal.show{display:flex}.card{max-width:430px;width:100%;padding:34px 27px 27px;background:#fff8eb;border:1px solid #e5cba6;border-radius:25px;text-align:center;box-shadow:0 25px 80px #49322244}
-.card .flowers{font-size:32px}.card h2{font-weight:400;font-size:30px;color:#76513d;margin:12px 0}
-.card p{font-size:19px;line-height:1.65;color:#765b4c;margin:0 0 24px}
-.card button{background:#80553f}
-.loading{position:fixed;inset:0;display:grid;place-items:center;background:#f7eee0;color:#987e6a;font:12px system-ui,sans-serif;letter-spacing:.18em;transition:opacity .6s}
-.loading.done{opacity:0;pointer-events:none}
-@media(max-height:650px){.heading{padding-top:18px}h1{font-size:30px}.bottom{padding-bottom:18px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f0e5">
+  <title>Um buquê para você</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Georgia, serif;
+      color: #594638;
+      background:
+        radial-gradient(ellipse at 50% 38%, #fffdf7 0%, #f8efdf 55%, #eadcc8 100%);
+    }
+
+    header {
+      position: absolute;
+      top: 7%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      z-index: 2;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+
+    .subtitulo {
+      font-family: Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-size: 10px;
+      color: #a88769;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(27px, 6vw, 43px);
+      font-weight: normal;
+      margin: 0;
+      color: #76563f;
+    }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+    }
+
+    .mensagem {
+      position: absolute;
+      bottom: 7%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      width: max-content;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    button {
+      border: 1px solid #c9a77f;
+      background: #fffaf1;
+      color: #795c43;
+      border-radius: 30px;
+      padding: 13px 25px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 20px #8a6a4420;
+      transition: .25s;
+    }
+
+    button:hover {
+      background: #f4e6d2;
+      transform: translateY(-2px);
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #34271dcc;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .cartao {
+      background: #fffaf1;
+      max-width: 420px;
+      width: 100%;
+      padding: 38px 28px;
+      border-radius: 5px;
+      text-align: center;
+      box-shadow: 0 15px 60px #0003;
+      animation: aparecer .5s ease;
+    }
+
+    .cartao h2 {
+      font-weight: normal;
+      font-size: 27px;
+      color: #9b7551;
+      margin-top: 0;
+    }
+
+    .cartao p {
+      font-size: 17px;
+      line-height: 1.8;
+      color: #6d5948;
+    }
+
+    .fechar {
+      margin-top: 18px;
+      background: #ead8c0;
+      border: none;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-height: 650px) {
+      header { top: 3%; }
+      .mensagem { bottom: 3%; }
+    }
+  </style>
 </head>
+
 <body>
-<div id="stage"></div>
-<div class="overlay">
- <header class="heading">
-  <div class="kicker">com carinho, só para você</div>
-  <h1>Um jardim em forma de presente</h1>
-  <div class="subtitle">Um buquê escolhido com todo meu amor</div>
- </header>
- <footer class="bottom">
-  <button id="reveal">Uma mensagem para você</button>
-  <div class="note">🌼 Um carinho que floresce todos os dias 🌼</div>
- </footer>
-</div>
-<div class="modal" id="modal">
- <div class="card">
-  <div class="flowers">🌻 🌼 🌷</div>
-  <h2>Meu amor,</h2>
-  <p>Mesmo que eu pudesse te entregar todas as flores do mundo, ainda seriam poucas para demonstrar o quanto você é especial para mim.</p>
-  <button id="close">Com todo meu carinho</button>
- </div>
-</div>
-<div class="loading" id="loading">PREPARANDO SEU BUQUÊ…</div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
 
-const root=document.querySelector('#stage');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color('#f5eadc');
-scene.fog=new THREE.Fog('#f5eadc',9,18);
-const camera=new THREE.PerspectiveCamera(33,innerWidth/innerHeight,.1,100);
-camera.position.set(0,2.1,10.5);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
-root.appendChild(renderer.domElement);
+  <header>
+    <div class="subtitulo">Com carinho, só para você</div>
+    <h1>Um jardim em forma de presente</h1>
+  </header>
 
-scene.add(new THREE.HemisphereLight(0xfff4df,0x8a7766,2.25));
-const key=new THREE.DirectionalLight(0xfff1d7,3.2);key.position.set(-4,7,6);scene.add(key);
-const fill=new THREE.DirectionalLight(0xffd9a6,1.6);fill.position.set(5,3,2);scene.add(fill);
-const rim=new THREE.PointLight(0xffd1a3,18,14);rim.position.set(0,4,-4);scene.add(rim);
+  <div id="scene"></div>
 
-const bouquet=new THREE.Group();scene.add(bouquet);
-const material=(c,r=.7)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const green=material('#426b43'),leafGreen=material('#66894e');
-const stemMat=material('#527447');
-const gold=material('#d7ad60',.4);
-const paperMat=material('#e6cba4',.88);
-const paperLight=material('#f5dfbd',.85);
-const ribbon=material('#b86e5e',.5);
+  <div class="mensagem">
+    <button onclick="abrirMensagem()">Uma mensagem para você ♥</button>
+  </div>
 
-function makeStem(x,z,y){
- const h=y+.95;
- const s=new THREE.Mesh(new THREE.CylinderGeometry(.018,.027,h,9),stemMat);
- s.position.set(x*.48,(y-.95)/2,z*.48);s.rotation.z=x*.055;bouquet.add(s);
- for(let n=0;n<2;n++){
-  const l=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),n?green:leafGreen);
-  l.scale.set(.09,.27,.035);l.position.set(x*.4+(n?-.14:.14),-.12+n*.28,z*.5);
-  l.rotation.z=n?-.75:.75;bouquet.add(l);
- }
-}
-function bloom(x,y,z,kind,scale=1,rot=0){
- const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);g.rotation.y=rot;bouquet.add(g);
- let color='#f4c83f',center='#a96d2e',count=12,wide=.105,len=.29;
- if(kind==='sun'){color='#ffc52e';center='#573b25';count=18;wide=.085;len=.36}
- if(kind==='daisy'){color='#fff8e8';center='#e9ad2e';count=13;wide=.075;len=.29}
- if(kind==='pink'){color='#e99aab';center='#f4d2a1';count=12;wide=.11;len=.3}
- if(kind==='coral'){color='#e88b69';center='#f3d29a';count=11;wide=.12;len=.29}
- const petalMat=material(color,.48),centerMat=material(center,.65);
- for(let i=0;i<count;i++){
-  const a=i*Math.PI*2/count;
-  const p=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),petalMat);
-  p.scale.set(wide,len,.065);
-  p.position.set(Math.sin(a)*.19,Math.cos(a)*.19,.025);
-  p.rotation.z=-a;g.add(p);
- }
- const c=new THREE.Mesh(new THREE.SphereGeometry(kind==='sun'?.15:.115,24,18),centerMat);
- c.position.z=.09;g.add(c);
- if(kind==='sun'){
-  for(let i=0;i<36;i++){const a=i*2.4,r=.022*Math.sqrt(i);
-   const dot=new THREE.Mesh(new THREE.SphereGeometry(.009,6,5),material('#3d2a20'));
-   dot.position.set(Math.cos(a)*r,Math.sin(a)*r,.235);g.add(dot);
+  <div id="modal">
+    <div class="cartao">
+      <h2>Meu amor ♥</h2>
+      <p>
+        Mesmo que eu pudesse te entregar todas as flores do mundo,
+        ainda seriam poucas para demonstrar o quanto você é especial
+        para mim.
+      </p>
+      <button class="fechar" onclick="fecharMensagem()">Fechar</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"
+    }
   }
- }
- return g;
-}
-// Folded, softly flared bouquet paper.
-const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.34,1.02,1.85,9,1,true),paperMat);
-wrap.position.set(0,-.2,0);wrap.rotation.y=.18;bouquet.add(wrap);
-const front=new THREE.Mesh(new THREE.ConeGeometry(.78,1.35,8,1,true),paperLight);
-front.position.set(0,-.08,.28);front.rotation.x=.12;front.rotation.z=Math.PI;bouquet.add(front);
-const band=new THREE.Mesh(new THREE.TorusGeometry(.48,.045,12,48),gold);
-band.position.set(0,-.53,.04);band.rotation.x=Math.PI/2;bouquet.add(band);
-// Stems and flower heads arranged as a rounded, full florist bouquet.
-const flowers=[
- [-.88,1.22,.0,'sun',.88],[-.38,1.68,-.12,'yellow',.82],[.30,1.78,-.1,'sun',.83],[.83,1.28,-.02,'yellow',.86],
- [-.72,1.05,.52,'daisy',.9],[-.18,1.34,.66,'pink',.83],[.43,1.18,.58,'daisy',.88],[.88,1.62,-.25,'coral',.72],
- [-1.02,1.68,-.22,'pink',.72],[.02,2.12,-.16,'daisy',.78],[-.62,2.0,-.2,'yellow',.68],[.62,2.02,-.2,'sun',.69],
- [-.35,1.0,.86,'coral',.72],[.42,1.02,.82,'yellow',.72]
-];
-flowers.forEach(([x,y,z,k,s],i)=>{makeStem(x,z,y);bloom(x,y,z,k,s,i*.43)});
-for(let i=0;i<10;i++){
- const a=i/10*Math.PI*2;
- const l=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),i%2?green:leafGreen);
- l.scale.set(.10,.36,.045);l.position.set(Math.cos(a)*.7,.68,Math.sin(a)*.45);
- l.rotation.z=-Math.cos(a)*.8;l.rotation.x=Math.sin(a)*.5;bouquet.add(l);
-}
-// Ribbon bow in front.
-for(const side of [-1,1]){
- const loop=new THREE.Mesh(new THREE.TorusGeometry(.21,.065,14,36),ribbon);
- loop.scale.set(1.15,.72,.7);loop.position.set(side*.19,-.57,.54);loop.rotation.z=side*.32;bouquet.add(loop);
- const tail=new THREE.Mesh(new THREE.ConeGeometry(.095,.48,5),ribbon);
- tail.position.set(side*.13,-.88,.53);tail.rotation.z=side*.16;bouquet.add(tail);
-}
-const knot=new THREE.Mesh(new THREE.SphereGeometry(.12,20,16),gold);knot.position.set(0,-.57,.6);bouquet.add(knot);
+  </script>
 
-// Small soft golden lights, restrained rather than game-like particles.
-const dust=new THREE.Group();scene.add(dust);
-for(let i=0;i<26;i++){
- const m=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),new THREE.MeshBasicMaterial({color:'#e9c77d'}));
- const a=Math.random()*Math.PI*2,r=1.7+Math.random()*1.4;
- m.position.set(Math.cos(a)*r,Math.random()*3.6-.5,Math.sin(a)*.8);dust.add(m);
-}
-// Gentle floor shadow and pedestal-like grounding.
-const floor=new THREE.Mesh(new THREE.CircleGeometry(2.7,64),new THREE.MeshBasicMaterial({color:'#bda38d',transparent:true,opacity:.18}));
-floor.rotation.x=-Math.PI/2;floor.position.y=-1.12;scene.add(floor);
+  <script type="module">
+    import * as THREE from 'three';
 
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const t=clock.getElapsedTime();
- bouquet.rotation.y=Math.sin(t*.22)*.045;
- bouquet.position.y=Math.sin(t*.7)*.025;
- dust.children.forEach((p,i)=>{p.position.y+=Math.sin(t*.5+i)*.0007});
- renderer.render(scene,camera);
-}
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
-document.querySelector('#reveal').onclick=()=>document.querySelector('#modal').classList.add('show');
-document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
-document.querySelector('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('show')});
-document.querySelector('#loading').classList.add('done');
-setTimeout(()=>document.querySelector('#loading')?.remove(),700);
-</script>
+    const container = document.getElementById('scene');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f8f0e5');
+
+    const camera = new THREE.PerspectiveCamera(
+      35,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+
+    camera.position.set(0, 2.2, 10);
+    camera.lookAt(0, 1.7, 0);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true
+    });
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xfff4df, 0x8c765e, 2));
+
+    const luz = new THREE.DirectionalLight(0xfff1d8, 3);
+    luz.position.set(-4, 8, 6);
+    luz.castShadow = true;
+    scene.add(luz);
+
+    const luzFrontal = new THREE.PointLight(0xffdca8, 30, 20);
+    luzFrontal.position.set(3, 4, 5);
+    scene.add(luzFrontal);
+
+    const bouquet = new THREE.Group();
+    scene.add(bouquet);
+
+    const matStem = new THREE.MeshStandardMaterial({
+      color: '#54784a',
+      roughness: .85
+    });
+
+    const matLeaf = new THREE.MeshStandardMaterial({
+      color: '#668b50',
+      roughness: .8
+    });
+
+    const matWrap = new THREE.MeshStandardMaterial({
+      color: '#d9c3a4',
+      roughness: .9,
+      side: THREE.DoubleSide
+    });
+
+    const matRibbon = new THREE.MeshStandardMaterial({
+      color: '#a86f58',
+      roughness: .65
+    });
+
+    function esfera(parent, x, y, z, sx, sy, sz, material) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 16),
+        material
+      );
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function cilindro(parent, a, b, raio, material) {
+      const start = new THREE.Vector3(...a);
+      const end = new THREE.Vector3(...b);
+      const direction = new THREE.Vector3().subVectors(end, start);
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(raio * .7, raio, direction.length(), 10),
+        material
+      );
+      mesh.position.copy(start).add(end).multiplyScalar(.5);
+      mesh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        direction.normalize()
+      );
+      mesh.castShadow = true;
+      parent.add(mesh);
+    }
+
+    function folha(x, y, z, rot) {
+      const leaf = esfera(
+        bouquet, x, y, z, .12, .34, .045, matLeaf
+      );
+      leaf.rotation.z = rot;
+      leaf.rotation.x = -.3;
+    }
+
+    function flor(x, y, z, tipo, escala = 1, rot = 0) {
+      const grupo = new THREE.Group();
+      grupo.position.set(x, y, z);
+      grupo.rotation.y = rot;
+      grupo.scale.setScalar(escala);
+      bouquet.add(grupo);
+
+      const cores = {
+        girassol: '#f4b72f',
+        amarela: '#ffd45a',
+        branca: '#fff4df',
+        rosa: '#e99a9b'
+      };
+
+      const petalaMat = new THREE.MeshStandardMaterial({
+        color: cores[tipo],
+        roughness: .72
+      });
+
+      const centroMat = new THREE.MeshStandardMaterial({
+        color: tipo === 'girassol' ? '#56351d' : '#bd8641',
+        roughness: .9
+      });
+
+      const quantidade = tipo === 'girassol' ? 15 : 10;
+      const tamanho = tipo === 'girassol' ? .29 : .23;
+
+      for (let i = 0; i < quantidade; i++) {
+        const angulo = (i / quantidade) * Math.PI * 2;
+
+        const petala = esfera(
+          grupo,
+          Math.cos(angulo) * tamanho,
+          Math.sin(angulo) * tamanho,
+          0,
+          tipo === 'girassol' ? .105 : .12,
+          tipo === 'girassol' ? .23 : .19,
+          .065,
+          petalaMat
+        );
+
+        petala.rotation.z = -angulo + Math.PI / 2;
+      }
+
+      esfera(
+        grupo, 0, 0, .09,
+        tipo === 'girassol' ? .18 : .13,
+        tipo === 'girassol' ? .18 : .13,
+        .11,
+        centroMat
+      );
+
+      return grupo;
+    }
+
+    // Caules e folhas
+    const flores = [
+      [-1.25, 3.55, .0, 'girassol', .9],
+      [0, 4.05, .1, 'girassol', 1.08],
+      [1.25, 3.55, .0, 'amarela', 1.0],
+      [-.65, 3.0, .35, 'branca', .9],
+      [.65, 3.05, .35, 'rosa', .95],
+      [-1.65, 2.85, -.1, 'amarela', .82],
+      [1.65, 2.9, -.1, 'branca', .85],
+      [0, 3.25, .7, 'rosa', .75]
+    ];
+
+    flores.forEach(([x, y, z, tipo, escala], i) => {
+      cilindro(
+        bouquet,
+        [0, .65, 0],
+        [x, y - .12, z],
+        .035,
+        matStem
+      );
+
+      folha(x * .55, y * .52, z + .03, x > 0 ? -.8 : .8);
+      folha(x * .7, y * .7, z - .04, x > 0 ? .7 : -.7);
+
+      flor(x, y, z, tipo, escala, i * .7);
+    });
+
+    // Papel do buquê
+    const papel = new THREE.Mesh(
+      new THREE.ConeGeometry(1.65, 2.5, 4, 1, true),
+      matWrap
+    );
+    papel.position.set(0, .85, 0);
+    papel.rotation.y = Math.PI / 4;
+    papel.scale.set(1, 1, .75);
+    papel.castShadow = true;
+    bouquet.add(papel);
+
+    // Base do embrulho
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(.45, .65, .22, 32),
+      matWrap
+    );
+    base.position.y = -.38;
+    bouquet.add(base);
+
+    // Laço
+    esfera(bouquet, 0, .45, .78, .14, .13, .1, matRibbon);
+
+    const laco1 = esfera(
+      bouquet, -.28, .53, .76, .3, .15, .09, matRibbon
+    );
+    laco1.rotation.z = -.45;
+
+    const laco2 = esfera(
+      bouquet, .28, .53, .76, .3, .15, .09, matRibbon
+    );
+    laco2.rotation.z = .45;
+
+    // Pontas do laço
+    const ponta1 = esfera(
+      bouquet, -.2, .16, .76, .12, .32, .07, matRibbon
+    );
+    ponta1.rotation.z = -.3;
+
+    const ponta2 = esfera(
+      bouquet, .2, .16, .76, .12, .32, .07, matRibbon
+    );
+    ponta2.rotation.z = .3;
+
+    // Centraliza o buquê
+    bouquet.position.y = -.4;
+
+    // Animação delicada
+    const relogio = new THREE.Clock();
+
+    function animar() {
+      requestAnimationFrame(animar);
+
+      const tempo = relogio.getElapsedTime();
+
+      bouquet.rotation.y = Math.sin(tempo * .35) * .055;
+      bouquet.position.y = -.4 + Math.sin(tempo * .8) * .035;
+
+      renderer.render(scene, camera);
+    }
+
+    animar();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    window.addEventListener('error', () => {
+      container.innerHTML =
+        '<p style="text-align:center;padding:30px;color:#795c43">Não foi possível carregar o buquê. Atualize a página.</p>';
+    });
+  </script>
+
+  <script>
+    function abrirMensagem() {
+      document.getElementById('modal').style.display = 'flex';
+    }
+
+    function fecharMensagem() {
+      document.getElementById('modal').style.display = 'none';
+    }
+  </script>
+
 </body>
-</html>'''
-(base/"index.html").write_text(html,encoding="utf-8")
-(base/"INSTRUCOES.txt").write_text(
-"""SUBSTITUIÇÃO DO INDEX.HTML
-1. Abra o repositório no GitHub.
-2. Abra o arquivo index.html e clique no lápis (Edit).
-3. Selecione todo o conteúdo antigo, apague e cole o conteúdo do novo index.html.
-4. Clique em Commit changes.
-5. Aguarde a publicação e abra o site no Safari. Se aparecer a versão antiga, atualize a página.
-""",encoding="utf-8")
-zip_path=Path("/mnt/data/buque_cartoon_realista.zip")
-with zipfile.ZipFile(zip_path,"w",zipfile.ZIP_DEFLATED) as z:
-    for f in base.iterdir(): z.write(f,arcname=f.name)
-print("Novo index.html e instruções empacotados:", zip_path)
+</html>
