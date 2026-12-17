@@ -2,442 +2,583 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f8f0e5">
-  <title>Um buquê para você</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4b879">
+<title>Um jardim para você</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      overflow: hidden;
-      font-family: Georgia, serif;
-      color: #594638;
-      background:
-        radial-gradient(ellipse at 50% 38%, #fffdf7 0%, #f8efdf 55%, #eadcc8 100%);
-    }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Georgia, serif;
+  background: #f4b879;
+}
 
-    header {
-      position: absolute;
-      top: 7%;
-      left: 0;
-      width: 100%;
-      text-align: center;
-      z-index: 2;
-      padding: 0 18px;
-      pointer-events: none;
-    }
+#scene {
+  position: fixed;
+  inset: 0;
+}
 
-    .subtitulo {
-      font-family: Arial, sans-serif;
-      text-transform: uppercase;
-      letter-spacing: 4px;
-      font-size: 10px;
-      color: #a88769;
-      margin-bottom: 12px;
-    }
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
-    h1 {
-      font-size: clamp(27px, 6vw, 43px);
-      font-weight: normal;
-      margin: 0;
-      color: #76563f;
-    }
+.texto-ceu {
+  position: fixed;
+  z-index: 2;
+  top: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90%, 650px);
+  text-align: center;
+  color: #fff9e9;
+  text-shadow: 0 2px 12px #78472c88, 0 1px 3px #75472d;
+  pointer-events: none;
+}
 
-    #scene {
-      position: absolute;
-      inset: 0;
-    }
+.texto-ceu .pequeno {
+  font-family: Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 10px;
+  margin-bottom: 15px;
+}
 
-    .mensagem {
-      position: absolute;
-      bottom: 7%;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 3;
-      width: max-content;
-      max-width: 90%;
-      text-align: center;
-    }
+.texto-ceu h1 {
+  font-size: clamp(25px, 5vw, 43px);
+  font-weight: normal;
+  line-height: 1.2;
+  margin: 0 auto 15px;
+}
 
-    button {
-      border: 1px solid #c9a77f;
-      background: #fffaf1;
-      color: #795c43;
-      border-radius: 30px;
-      padding: 13px 25px;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 5px 20px #8a6a4420;
-      transition: .25s;
-    }
+.texto-ceu p {
+  font-size: clamp(14px, 2.5vw, 18px);
+  line-height: 1.6;
+  max-width: 550px;
+  margin: auto;
+}
 
-    button:hover {
-      background: #f4e6d2;
-      transform: translateY(-2px);
-    }
+.assinatura {
+  margin-top: 15px;
+  font-size: 15px;
+  font-style: italic;
+}
 
-    #modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      background: #34271dcc;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .cartao {
-      background: #fffaf1;
-      max-width: 420px;
-      width: 100%;
-      padding: 38px 28px;
-      border-radius: 5px;
-      text-align: center;
-      box-shadow: 0 15px 60px #0003;
-      animation: aparecer .5s ease;
-    }
-
-    .cartao h2 {
-      font-weight: normal;
-      font-size: 27px;
-      color: #9b7551;
-      margin-top: 0;
-    }
-
-    .cartao p {
-      font-size: 17px;
-      line-height: 1.8;
-      color: #6d5948;
-    }
-
-    .fechar {
-      margin-top: 18px;
-      background: #ead8c0;
-      border: none;
-    }
-
-    @keyframes aparecer {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-height: 650px) {
-      header { top: 3%; }
-      .mensagem { bottom: 3%; }
-    }
-  </style>
+@media (max-height: 600px) {
+  .texto-ceu { top: 3%; }
+  .texto-ceu h1 { font-size: 25px; }
+  .texto-ceu p { font-size: 13px; }
+  .texto-ceu .pequeno { margin-bottom: 7px; }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <div class="subtitulo">Com carinho, só para você</div>
-    <h1>Um jardim em forma de presente</h1>
-  </header>
+<div class="texto-ceu">
+  <div class="pequeno">Um pedacinho do meu carinho</div>
+  <h1>Para você, meu amor</h1>
+  <p>
+    Mesmo que eu pudesse te entregar todas as flores do mundo,
+    ainda seriam poucas para demonstrar o quanto você é especial
+    para mim.
+  </p>
+  <div class="assinatura">Com todo meu carinho ♥</div>
+</div>
 
-  <div id="scene"></div>
+<div id="scene"></div>
 
-  <div class="mensagem">
-    <button onclick="abrirMensagem()">Uma mensagem para você ♥</button>
-  </div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"
+  }
+}
+</script>
 
-  <div id="modal">
-    <div class="cartao">
-      <h2>Meu amor ♥</h2>
-      <p>
-        Mesmo que eu pudesse te entregar todas as flores do mundo,
-        ainda seriam poucas para demonstrar o quanto você é especial
-        para mim.
-      </p>
-      <button class="fechar" onclick="fecharMensagem()">Fechar</button>
-    </div>
-  </div>
+<script type="module">
+import * as THREE from 'three';
 
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"
+const container = document.getElementById('scene');
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xf4b879, 15, 65);
+
+const camera = new THREE.PerspectiveCamera(
+  48,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  120
+);
+
+camera.position.set(0, 5.5, 17);
+camera.lookAt(0, 3.5, -5);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance'
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+container.appendChild(renderer.domElement);
+
+// ILUMINAÇÃO
+
+scene.add(new THREE.HemisphereLight(0xffe9c8, 0x45552c, 2));
+
+const luzSol = new THREE.DirectionalLight(0xffd29a, 2.3);
+luzSol.position.set(-7, 9, 4);
+luzSol.castShadow = true;
+luzSol.shadow.mapSize.set(1024, 1024);
+scene.add(luzSol);
+
+const luzAmbiente = new THREE.PointLight(0xffb45d, 70, 45);
+luzAmbiente.position.set(0, 5, -12);
+scene.add(luzAmbiente);
+
+// CÉU COM GRADIENTE
+
+const skyGeometry = new THREE.SphereGeometry(90, 32, 24);
+
+const skyMaterial = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  vertexShader: `
+    varying vec3 vPosition;
+    void main() {
+      vPosition = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vPosition;
+    void main() {
+      float h = normalize(vPosition).y;
+      vec3 top = vec3(0.23, 0.31, 0.49);
+      vec3 middle = vec3(0.88, 0.48, 0.35);
+      vec3 bottom = vec3(1.0, 0.72, 0.47);
+
+      vec3 color = mix(middle, top, smoothstep(0.0, 0.8, h));
+      color = mix(bottom, color, smoothstep(-0.35, 0.12, h));
+
+      gl_FragColor = vec4(color, 1.0);
+    }
+  `
+});
+
+scene.add(new THREE.Mesh(skyGeometry, skyMaterial));
+
+// SOL NO HORIZONTE
+
+const sol = new THREE.Mesh(
+  new THREE.SphereGeometry(2.0, 48, 48),
+  new THREE.MeshBasicMaterial({ color: 0xffd58c })
+);
+
+sol.position.set(0, 5.0, -35);
+scene.add(sol);
+
+// HALO DO SOL
+
+const halo = new THREE.Mesh(
+  new THREE.SphereGeometry(3.2, 32, 32),
+  new THREE.MeshBasicMaterial({
+    color: 0xffc17d,
+    transparent: true,
+    opacity: 0.15
+  })
+);
+
+halo.position.copy(sol.position);
+scene.add(halo);
+
+// MONTANHAS DISTANTES
+
+function montanha(x, altura, z, largura, cor) {
+  const geo = new THREE.ConeGeometry(largura, altura, 5);
+  const mat = new THREE.MeshStandardMaterial({
+    color: cor,
+    roughness: 1,
+    flatShading: true
+  });
+
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, altura / 2 - 1, z);
+  m.rotation.y = 0.3;
+  scene.add(m);
+}
+
+montanha(-17, 12, -28, 12, 0x94715e);
+montanha(-8, 9, -32, 10, 0xa77b62);
+montanha(13, 13, -32, 13, 0x8c6c5c);
+montanha(21, 9, -27, 11, 0xa77c62);
+
+// TERRENO
+
+const terreno = new THREE.Mesh(
+  new THREE.PlaneGeometry(150, 100, 1, 1),
+  new THREE.MeshStandardMaterial({
+    color: 0x506b35,
+    roughness: 1
+  })
+);
+
+terreno.rotation.x = -Math.PI / 2;
+terreno.position.set(0, -0.15, -25);
+terreno.receiveShadow = true;
+scene.add(terreno);
+
+// MATERIAIS DAS FLORES
+
+const cauleMat = new THREE.MeshStandardMaterial({
+  color: 0x416c36,
+  roughness: 0.9
+});
+
+const folhaMat = new THREE.MeshStandardMaterial({
+  color: 0x5e873d,
+  roughness: 0.85,
+  side: THREE.DoubleSide
+});
+
+const amarelos = [
+  0xffd13e,
+  0xffbf28,
+  0xffdf69,
+  0xf6b92d,
+  0xffe58a
+];
+
+const petalaMateriais = amarelos.map(cor =>
+  new THREE.MeshStandardMaterial({
+    color: cor,
+    roughness: 0.65,
+    side: THREE.DoubleSide
+  })
+);
+
+const centroMateriais = [
+  0x78451f,
+  0x9b602b,
+  0x65401f
+].map(cor =>
+  new THREE.MeshStandardMaterial({
+    color: cor,
+    roughness: 0.95
+  })
+);
+
+// FORMATO ORGÂNICO DAS PÉTALAS
+
+function criarPetala(comprimento, largura, material) {
+  const vertices = [];
+  const indices = [];
+  const segmentos = 12;
+  const laterais = 8;
+
+  for (let i = 0; i <= segmentos; i++) {
+    const u = i / segmentos;
+
+    for (let j = 0; j <= laterais; j++) {
+      const v = (j / laterais) * 2 - 1;
+
+      const forma = Math.pow(Math.sin(Math.PI * u), 0.65);
+      const w = largura * forma * v;
+
+      const x = comprimento * u;
+      const y = w;
+      const z = 0.12 * Math.sin(Math.PI * u) +
+                0.09 * (1 - v * v) * Math.sin(Math.PI * u);
+
+      vertices.push(x, y, z);
     }
   }
-  </script>
 
-  <script type="module">
-    import * as THREE from 'three';
+  for (let i = 0; i < segmentos; i++) {
+    for (let j = 0; j < laterais; j++) {
+      const a = i * (laterais + 1) + j;
+      const b = a + laterais + 1;
 
-    const container = document.getElementById('scene');
+      indices.push(a, b, a + 1);
+      indices.push(b, b + 1, a + 1);
+    }
+  }
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f8f0e5');
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(vertices, 3)
+  );
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
 
-    const camera = new THREE.PerspectiveCamera(
-      35,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = true;
+
+  return mesh;
+}
+
+// FOLHAS
+
+function criarFolha(parent, x, y, z, angulo, tamanho) {
+  const folha = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 12, 10),
+    folhaMat
+  );
+
+  folha.position.set(x, y, z);
+  folha.scale.set(tamanho * 0.65, tamanho * 0.18, tamanho * 0.12);
+  folha.rotation.z = angulo;
+  folha.castShadow = true;
+  parent.add(folha);
+}
+
+// FLOR COMPLETA
+
+function criarFlor(x, z, escala, tipo, variacao) {
+  const grupo = new THREE.Group();
+  grupo.position.set(x, 0, z);
+  grupo.scale.setScalar(escala);
+  scene.add(grupo);
+
+  const altura = 0.65 + Math.random() * 0.65;
+
+  // Caule
+  const caule = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.045, altura, 8),
+    cauleMat
+  );
+
+  caule.position.y = altura / 2;
+  caule.castShadow = true;
+  grupo.add(caule);
+
+  // Folhas ao longo do caule
+  criarFolha(grupo, -0.12, altura * 0.35, 0, 2.6, 0.42);
+  criarFolha(grupo, 0.13, altura * 0.58, 0, 0.5, 0.36);
+
+  const cabeca = new THREE.Group();
+  cabeca.position.y = altura + 0.05;
+  cabeca.rotation.x = -0.08;
+  grupo.add(cabeca);
+
+  const tamanho = tipo === 0 ? 0.48 : 0.34;
+  const largura = tipo === 0 ? 0.13 : 0.11;
+  const quantidade = tipo === 0 ? 16 : 10;
+
+  const material = petalaMateriais[variacao % petalaMateriais.length];
+
+  for (let i = 0; i < quantidade; i++) {
+    const angulo = (i / quantidade) * Math.PI * 2;
+
+    const petala = criarPetala(tamanho, largura, material);
+    petala.rotation.z = angulo;
+    petala.position.set(
+      Math.cos(angulo) * 0.09,
+      Math.sin(angulo) * 0.09,
+      0
     );
 
-    camera.position.set(0, 2.2, 10);
-    camera.lookAt(0, 1.7, 0);
+    cabeca.add(petala);
+  }
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true
-    });
+  // Segunda camada de pétalas em algumas flores
+  if (tipo === 0) {
+    for (let i = 0; i < quantidade; i++) {
+      const angulo = (i / quantidade) * Math.PI * 2 +
+                     Math.PI / quantidade;
 
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-
-    container.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xfff4df, 0x8c765e, 2));
-
-    const luz = new THREE.DirectionalLight(0xfff1d8, 3);
-    luz.position.set(-4, 8, 6);
-    luz.castShadow = true;
-    scene.add(luz);
-
-    const luzFrontal = new THREE.PointLight(0xffdca8, 30, 20);
-    luzFrontal.position.set(3, 4, 5);
-    scene.add(luzFrontal);
-
-    const bouquet = new THREE.Group();
-    scene.add(bouquet);
-
-    const matStem = new THREE.MeshStandardMaterial({
-      color: '#54784a',
-      roughness: .85
-    });
-
-    const matLeaf = new THREE.MeshStandardMaterial({
-      color: '#668b50',
-      roughness: .8
-    });
-
-    const matWrap = new THREE.MeshStandardMaterial({
-      color: '#d9c3a4',
-      roughness: .9,
-      side: THREE.DoubleSide
-    });
-
-    const matRibbon = new THREE.MeshStandardMaterial({
-      color: '#a86f58',
-      roughness: .65
-    });
-
-    function esfera(parent, x, y, z, sx, sy, sz, material) {
-      const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 24, 16),
-        material
-      );
-      mesh.position.set(x, y, z);
-      mesh.scale.set(sx, sy, sz);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      parent.add(mesh);
-      return mesh;
-    }
-
-    function cilindro(parent, a, b, raio, material) {
-      const start = new THREE.Vector3(...a);
-      const end = new THREE.Vector3(...b);
-      const direction = new THREE.Vector3().subVectors(end, start);
-      const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(raio * .7, raio, direction.length(), 10),
-        material
-      );
-      mesh.position.copy(start).add(end).multiplyScalar(.5);
-      mesh.quaternion.setFromUnitVectors(
-        new THREE.Vector3(0, 1, 0),
-        direction.normalize()
-      );
-      mesh.castShadow = true;
-      parent.add(mesh);
-    }
-
-    function folha(x, y, z, rot) {
-      const leaf = esfera(
-        bouquet, x, y, z, .12, .34, .045, matLeaf
-      );
-      leaf.rotation.z = rot;
-      leaf.rotation.x = -.3;
-    }
-
-    function flor(x, y, z, tipo, escala = 1, rot = 0) {
-      const grupo = new THREE.Group();
-      grupo.position.set(x, y, z);
-      grupo.rotation.y = rot;
-      grupo.scale.setScalar(escala);
-      bouquet.add(grupo);
-
-      const cores = {
-        girassol: '#f4b72f',
-        amarela: '#ffd45a',
-        branca: '#fff4df',
-        rosa: '#e99a9b'
-      };
-
-      const petalaMat = new THREE.MeshStandardMaterial({
-        color: cores[tipo],
-        roughness: .72
-      });
-
-      const centroMat = new THREE.MeshStandardMaterial({
-        color: tipo === 'girassol' ? '#56351d' : '#bd8641',
-        roughness: .9
-      });
-
-      const quantidade = tipo === 'girassol' ? 15 : 10;
-      const tamanho = tipo === 'girassol' ? .29 : .23;
-
-      for (let i = 0; i < quantidade; i++) {
-        const angulo = (i / quantidade) * Math.PI * 2;
-
-        const petala = esfera(
-          grupo,
-          Math.cos(angulo) * tamanho,
-          Math.sin(angulo) * tamanho,
-          0,
-          tipo === 'girassol' ? .105 : .12,
-          tipo === 'girassol' ? .23 : .19,
-          .065,
-          petalaMat
-        );
-
-        petala.rotation.z = -angulo + Math.PI / 2;
-      }
-
-      esfera(
-        grupo, 0, 0, .09,
-        tipo === 'girassol' ? .18 : .13,
-        tipo === 'girassol' ? .18 : .13,
-        .11,
-        centroMat
+      const petala = criarPetala(
+        tamanho * 0.82,
+        largura * 0.8,
+        petalaMateriais[(variacao + 1) % petalaMateriais.length]
       );
 
-      return grupo;
+      petala.rotation.z = angulo;
+      petala.position.z = 0.045;
+      cabeca.add(petala);
     }
+  }
 
-    // Caules e folhas
-    const flores = [
-      [-1.25, 3.55, .0, 'girassol', .9],
-      [0, 4.05, .1, 'girassol', 1.08],
-      [1.25, 3.55, .0, 'amarela', 1.0],
-      [-.65, 3.0, .35, 'branca', .9],
-      [.65, 3.05, .35, 'rosa', .95],
-      [-1.65, 2.85, -.1, 'amarela', .82],
-      [1.65, 2.9, -.1, 'branca', .85],
-      [0, 3.25, .7, 'rosa', .75]
-    ];
+  // Centro da flor
+  const centro = new THREE.Mesh(
+    new THREE.SphereGeometry(tipo === 0 ? 0.19 : 0.12, 20, 16),
+    centroMateriais[variacao % centroMateriais.length]
+  );
 
-    flores.forEach(([x, y, z, tipo, escala], i) => {
-      cilindro(
-        bouquet,
-        [0, .65, 0],
-        [x, y - .12, z],
-        .035,
-        matStem
+  centro.position.z = 0.13;
+  centro.castShadow = true;
+  cabeca.add(centro);
+
+  // Pequenos detalhes no miolo
+  if (tipo === 0) {
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * 0.13;
+
+      const ponto = new THREE.Mesh(
+        new THREE.SphereGeometry(0.012, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xd7a04d })
       );
 
-      folha(x * .55, y * .52, z + .03, x > 0 ? -.8 : .8);
-      folha(x * .7, y * .7, z - .04, x > 0 ? .7 : -.7);
+      ponto.position.set(
+        Math.cos(a) * r,
+        Math.sin(a) * r,
+        0.27
+      );
 
-      flor(x, y, z, tipo, escala, i * .7);
-    });
-
-    // Papel do buquê
-    const papel = new THREE.Mesh(
-      new THREE.ConeGeometry(1.65, 2.5, 4, 1, true),
-      matWrap
-    );
-    papel.position.set(0, .85, 0);
-    papel.rotation.y = Math.PI / 4;
-    papel.scale.set(1, 1, .75);
-    papel.castShadow = true;
-    bouquet.add(papel);
-
-    // Base do embrulho
-    const base = new THREE.Mesh(
-      new THREE.CylinderGeometry(.45, .65, .22, 32),
-      matWrap
-    );
-    base.position.y = -.38;
-    bouquet.add(base);
-
-    // Laço
-    esfera(bouquet, 0, .45, .78, .14, .13, .1, matRibbon);
-
-    const laco1 = esfera(
-      bouquet, -.28, .53, .76, .3, .15, .09, matRibbon
-    );
-    laco1.rotation.z = -.45;
-
-    const laco2 = esfera(
-      bouquet, .28, .53, .76, .3, .15, .09, matRibbon
-    );
-    laco2.rotation.z = .45;
-
-    // Pontas do laço
-    const ponta1 = esfera(
-      bouquet, -.2, .16, .76, .12, .32, .07, matRibbon
-    );
-    ponta1.rotation.z = -.3;
-
-    const ponta2 = esfera(
-      bouquet, .2, .16, .76, .12, .32, .07, matRibbon
-    );
-    ponta2.rotation.z = .3;
-
-    // Centraliza o buquê
-    bouquet.position.y = -.4;
-
-    // Animação delicada
-    const relogio = new THREE.Clock();
-
-    function animar() {
-      requestAnimationFrame(animar);
-
-      const tempo = relogio.getElapsedTime();
-
-      bouquet.rotation.y = Math.sin(tempo * .35) * .055;
-      bouquet.position.y = -.4 + Math.sin(tempo * .8) * .035;
-
-      renderer.render(scene, camera);
+      cabeca.add(ponto);
     }
+  }
 
-    animar();
+  return grupo;
+}
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// CAMPO DE FLORES EM PROFUNDIDADE
+
+const floresAnimadas = [];
+
+for (let linha = 0; linha < 13; linha++) {
+  const z = 5 - linha * 3.2;
+
+  const quantidade = linha < 3 ? 13 : 18;
+  const escalaBase = Math.max(0.25, 1 - linha * 0.055);
+
+  for (let i = 0; i < quantidade; i++) {
+    const larguraCampo = 17 + linha * 0.7;
+    const x = (Math.random() - 0.5) * larguraCampo;
+
+    const escala = escalaBase * (0.75 + Math.random() * 0.65);
+    const tipo = Math.random() > 0.45 ? 0 : 1;
+    const variacao = Math.floor(Math.random() * 5);
+
+    const flor = criarFlor(x, z, escala, tipo, variacao);
+
+    floresAnimadas.push({
+      objeto: flor,
+      fase: Math.random() * Math.PI * 2,
+      velocidade: 0.5 + Math.random() * 0.6
     });
+  }
+}
 
-    window.addEventListener('error', () => {
-      container.innerHTML =
-        '<p style="text-align:center;padding:30px;color:#795c43">Não foi possível carregar o buquê. Atualize a página.</p>';
-    });
-  </script>
+// GRAMA NO PRIMEIRO PLANO
 
-  <script>
-    function abrirMensagem() {
-      document.getElementById('modal').style.display = 'flex';
+const gramaMateriais = [
+  0x536f35,
+  0x6c843d,
+  0x829348
+].map(cor =>
+  new THREE.MeshStandardMaterial({
+    color: cor,
+    roughness: 1,
+    side: THREE.DoubleSide
+  })
+);
+
+for (let i = 0; i < 450; i++) {
+  const x = (Math.random() - 0.5) * 35;
+  const z = Math.random() * 12 - 1;
+  const altura = 0.15 + Math.random() * 0.45;
+
+  const geometria = new THREE.ConeGeometry(
+    0.055,
+    altura,
+    4
+  );
+
+  const folha = new THREE.Mesh(
+    geometria,
+    gramaMateriais[i % gramaMateriais.length]
+  );
+
+  folha.position.set(x, altura / 2 - 0.08, z);
+  folha.rotation.z = (Math.random() - 0.5) * 0.5;
+  scene.add(folha);
+}
+
+// PARTÍCULAS DE LUZ NO AR
+
+const particulas = [];
+
+const particulaGeo = new THREE.SphereGeometry(0.025, 8, 8);
+
+const particulaMat = new THREE.MeshBasicMaterial({
+  color: 0xffe2a1,
+  transparent: true,
+  opacity: 0.75
+});
+
+for (let i = 0; i < 55; i++) {
+  const p = new THREE.Mesh(particulaGeo, particulaMat);
+
+  p.position.set(
+    (Math.random() - 0.5) * 25,
+    Math.random() * 7,
+    Math.random() * -30
+  );
+
+  scene.add(p);
+  particulas.push({
+    objeto: p,
+    fase: Math.random() * Math.PI * 2
+  });
+}
+
+// ANIMAÇÃO SUAVE
+
+const relogio = new THREE.Clock();
+
+function animar() {
+  requestAnimationFrame(animar);
+
+  const t = relogio.getElapsedTime();
+
+  floresAnimadas.forEach(item => {
+    item.objeto.rotation.z =
+      Math.sin(t * item.velocidade + item.fase) * 0.025;
+  });
+
+  particulas.forEach(item => {
+    const p = item.objeto;
+
+    p.position.y += 0.0015;
+    p.position.x += Math.sin(t + item.fase) * 0.001;
+
+    if (p.position.y > 8) {
+      p.position.y = 0;
     }
+  });
 
-    function fecharMensagem() {
-      document.getElementById('modal').style.display = 'none';
-    }
-  </script>
+  renderer.render(scene, camera);
+}
+
+animar();
+
+// AJUSTE PARA CELULAR
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+});
+</script>
 
 </body>
 </html>
+
